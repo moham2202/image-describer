@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Describer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Image Describer</h1>
+        <p>Upload an image and get a text description of what is in it.</p>
+
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="file" id="image-input" name="image" accept="image/*" required>
+            <button type="submit">Analyze Image</button>
+        </form>
+
+        <div id="result-box">
+            <h3>Result</h3>
+            <p id="description">No result yet.</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('upload-form');
+        const description = document.getElementById('description');
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById('image-input');
+
+            if (!fileInput.files.length) {
+                description.innerText = "Please choose an image first.";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+
+            description.innerText = "Analyzing image...";
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.description) {
+                    description.innerText = data.description;
+                } else if (data.error) {
+                    description.innerText = "Error: " + data.error;
+                } else {
+                    description.innerText = "Unexpected response from server.";
+                }
+            } catch (error) {
+                description.innerText = "Failed to connect to server.";
+            }
+        });
+    </script>
+</body>
+</html>
